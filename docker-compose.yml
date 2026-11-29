@@ -1,0 +1,52 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: rasagulla-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rasagulla
+      POSTGRES_PASSWORD: rasagulla
+      POSTGRES_DB: rasagulla
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rasagulla -d rasagulla"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: rasagulla-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgresql://rasagulla:rasagulla@db:5432/rasagulla?schema=public
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLAMA_CPP_URL: ${LLAMA_CPP_URL:-}
+      WISPR_FLOW_API_KEY: ${WISPR_FLOW_API_KEY:-}
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: rasagulla-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      VITE_API_PROXY_TARGET: http://backend:4000
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

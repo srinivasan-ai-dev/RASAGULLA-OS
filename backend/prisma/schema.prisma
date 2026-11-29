@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Contact {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  phone     String
+  upiId     String
+  relation  String
+  createdAt DateTime @default(now())
+}
+
+model Transaction {
+  id          Int      @id @default(autoincrement())
+  type        String
+  contactName String
+  amountInr   Float?
+  summary     String
+  deepLink    String?
+  verified    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model Reminder {
+  id        Int      @id @default(autoincrement())
+  title     String
+  dueText   String
+  category  String   @default("GENERAL")
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+}
+
+model ExecutionLog {
+  id               Int      @id @default(autoincrement())
+  rawTranscript    String
+  detectedLang     String
+  intent           String
+  planJson         Json
+  status           String
+  verificationNote String?
+  createdAt        DateTime @default(now())
+}

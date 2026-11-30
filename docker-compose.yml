@@ -31,7 +31,10 @@ services:
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       LLM_MODEL: ${LLM_MODEL:-}
       LLAMA_CPP_URL: ${LLAMA_CPP_URL:-}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
       WISPR_FLOW_API_KEY: ${WISPR_FLOW_API_KEY:-}
+      WISPR_FLOW_API_URL: ${WISPR_FLOW_API_URL:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
     ports:
       - "4000:4000"
 
